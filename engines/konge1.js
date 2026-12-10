@@ -57,6 +57,14 @@
     toMoveThreat: 0.45    // trugsmål mot sida som skal kaste no tel mindre (ho rømer)
   };
   function W() { return OPTS.W || WDEF; }
+  // Overstyr vekter (tools/konge-tune.js, S-UCI «Weights»): ukjende nøklar
+  // vert ignorerte, manglande står på standard.
+  function setWeights(o) {
+    var w = {};
+    for (var k in WDEF) w[k] = (o && typeof o[k] === 'number' && isFinite(o[k])) ? o[k] : WDEF[k];
+    OPTS.W = w;
+    return w;
+  }
 
   // ---------- rask kopi (serialize/deserialize misser nesseby og t0) ----------
   function clone(st) {
@@ -146,7 +154,7 @@
       if (out.length >= OPTS.maxEnds) return;
       if (s.winner != null || s.phase !== 'move' || s.turn !== side) {
         var k = posKey(s);
-        if (!seen[k]) { seen[k] = 1; out.push({ st: s, first: first }); }
+        if (!seen[k]) { seen[k] = 1; out.push({ st: s, first: first, key: k }); }
         return;
       }
       var lm = SS.legalMoves(s, side);
@@ -178,6 +186,15 @@
     return Object.keys(m).map(function (k) { return m[k]; });
   })();
 
+  // Vurderingar innanfor eitt trekkval: same sluttstilling kjem att under
+  // fleire kast og fleire av mine kandidatar. Tømt av pick() kvar gong.
+  var MEMO = new Map();
+  function evalMemo(e, me) {
+    var v = MEMO.get(e.key);
+    if (v === undefined) { v = evaluate(e.st, me); MEMO.set(e.key, v); }
+    return v;
+  }
+
   // Forventa verdi for `me` når motstandaren kastar og spelar sin beste tur.
   function replyValue(endSt, me) {
     var w = W();
@@ -193,7 +210,7 @@
       SS.settle(g);
       var ends = turnEnds(g, opp), worst = Infinity;
       for (var j = 0; j < ends.length; j++) {
-        var v = evaluate(ends[j].st, me);
+        var v = evalMemo(ends[j], me);
         if (v < worst) worst = v;
         if (worst <= -w.win) break;
       }
@@ -205,6 +222,7 @@
   // Vel trekk: {mv, value, ends, searched}
   function pick(st) {
     var me = st.turn;
+    MEMO.clear();
     var ends = turnEnds(st, me).filter(function (e) { return e.first; });
     if (!ends.length) return null;
     for (var i = 0; i < ends.length; i++) ends[i].v1 = evaluate(ends[i].st, me);
@@ -224,6 +242,7 @@
   // ---------- appgrensesnitt (same form som NN-motorane) ----------
   var exported = {
     pick: pick, evaluate: evaluate, turnEnds: turnEnds, opts: OPTS, weights: WDEF,
+    setWeights: setWeights,
     chooseMove: function (st) { var r = pick(st); return r ? r.mv : null; },
     chooseAction: function (st) {
       var r = pick(st);
@@ -353,6 +372,7 @@
         out('option name Nesseby type check default false');
         out('option name Reply type check default true');
         out('option name TopK type spin default ' + OPTS.topK + ' min 1 max 64');
+        out('option name Weights type string default -');
         out('uciok');
       } else if (cmd === 'isready') {
         out('readyok');
@@ -366,6 +386,15 @@
         if (nm === 'Nesseby') { optNesseby = on; if (st) st.nesseby = on; }
         else if (nm === 'Reply') OPTS.reply = on;
         else if (nm === 'TopK') { var k = parseInt(val, 10); if (k >= 1 && k <= 64) OPTS.topK = k; }
+        else if (nm === 'Weights' && vIx >= 0) {
+          // «k=v,k=v» eller ein sti til ei JSON-fil (tools/konge-tune.js)
+          var raw = words.slice(vIx + 1).join(' '), o = {};
+          if (/^[^=]*\.json$/.test(raw)) o = JSON.parse(require('fs').readFileSync(raw, 'utf8'));
+          else raw.split(',').forEach(function (kv) {
+            var a = kv.split('='); if (a.length === 2) o[a[0].trim()] = parseFloat(a[1]);
+          });
+          setWeights(o.weights || o);
+        }
       } else if (cmd === 'position') {
         st = parsePosition(words);
       } else if (cmd === 'diceroll') {
