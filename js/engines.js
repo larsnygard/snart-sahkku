@@ -60,6 +60,10 @@
       .catch(function () { list = fallback(); return list; });
   }
 
+  // Motorar som er eit eige skript: «nn» (nevralt nett + vekter) og «search»
+  // (klassisk søkjemotor, t.d. KONGE.1 — same grensesnitt, inga vektfil).
+  function isScript(e) { return !!e && (e.type === 'nn' || e.type === 'search'); }
+
   function byId(id) {
     var hit = (list || []).filter(function (e) { return e.id === id; })[0];
     return hit || null;
@@ -79,7 +83,7 @@
     if (e && e.type === 'remote') {
       return Promise.resolve(!!(global.REMOTE && global.REMOTE.connected));
     }
-    if (!e || e.type !== 'nn') return Promise.resolve(false);
+    if (!isScript(e)) return Promise.resolve(false);
     if (mods[id] && mods[id].ready) return Promise.resolve(true);
     if (mods[id] && mods[id].pending) return mods[id].pending;
 
@@ -93,13 +97,15 @@
           var mod = global.NN;                       // scriptet sett global NN
           if (!mod || !mod.exported) throw new Error('NN.exported manglar i ' + e.script);
           entry.mod = mod;
-          return fetch(e.weights, { cache: 'force-cache' })
-            .then(function (r) {
-              if (!r.ok) throw new Error('vekter: HTTP ' + r.status);
-              return r.json();
-            })
+          var wts = !e.weights ? Promise.resolve(null)
+            : fetch(e.weights, { cache: 'force-cache' })
+              .then(function (r) {
+                if (!r.ok) throw new Error('vekter: HTTP ' + r.status);
+                return r.json();
+              });
+          return wts
             .then(function (w) {
-              mod.exported.loadWeights(w);
+              if (w) mod.exported.loadWeights(w);
               if (e.lookahead != null) mod.exported.setLookahead(e.lookahead);
               entry.ready = true;
               resolve(true);
@@ -191,7 +197,7 @@
   var workers = {};   // id -> {w, ready, seq, pending}
   function evalAsync(id, fen, depth, nodes) {
     var e = byId(id);
-    if (!e || e.type !== 'nn') return Promise.reject(new Error('ikkje ein NN-motor'));
+    if (!isScript(e)) return Promise.reject(new Error('ikkje ein NN-/søkjemotor'));
     var slot = workers[id];
     if (!slot) {
       var w = new Worker('js/evalworker.js');
@@ -217,7 +223,7 @@
           if (!settled) { settled = true; reject(new Error(ev.message || 'worker-feil')); }
         });
         w.postMessage({ type: 'load', script: new URL(e.script, document.baseURI).href,
-                        weights: new URL(e.weights, document.baseURI).href,
+                        weights: e.weights ? new URL(e.weights, document.baseURI).href : null,
                         lookahead: e.lookahead });
       });
     }
@@ -236,6 +242,7 @@
     list: fetchList, byId: byId, load: load, ready: ready, move: move, action: action,
     moveAsync: moveAsync, actionAsync: actionAsync, addRemote: addRemote,
     isRemote: function (id) { var e = byId(id); return !!(e && e.type === 'remote'); },
+    isScript: function (id) { return isScript(byId(id)); },
     // standardmotor frå manifestet (til dømes den nyaste modellen), elles null
     defaultId: function () { return defaultId; },
     name: name, type: type, error: function (id) { return mods[id] && mods[id].err; },

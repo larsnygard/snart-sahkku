@@ -25,10 +25,12 @@ self.onmessage = function (e) {
       if (!mod || !mod.exported || typeof mod.exported.scoreFen !== 'function') {
         throw new Error('motoren kan ikkje score stillingar (scoreFen manglar)');
       }
-      fetch(m.weights, { cache: 'force-cache' })
+      // søkjemotorar (type «search») har inga vektfil
+      (m.weights ? fetch(m.weights, { cache: 'force-cache' })
         .then(function (r) { if (!r.ok) throw new Error('vekter: HTTP ' + r.status); return r.json(); })
+        : Promise.resolve(null))
         .then(function (w) {
-          mod.exported.loadWeights(w);
+          if (w) mod.exported.loadWeights(w);
           if (m.lookahead != null) mod.exported.setLookahead(m.lookahead);
           post({ type: 'ready' });
           if (m.fen) answer(m);            // «load og score i same slag»

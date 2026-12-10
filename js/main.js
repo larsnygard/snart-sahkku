@@ -980,14 +980,15 @@
     var out = [];
     function add(id) { if (id && out.indexOf(id) < 0) out.push(id); }
     add(app.evalEngine);                                  // hugsar kven som svara sist
-    if (app.engine !== 'classic' && global.ENG.type(app.engine) === 'nn') add(app.engine);
+    var scripted = function (t) { return t === 'nn' || t === 'search'; };
+    if (app.engine !== 'classic' && scripted(global.ENG.type(app.engine))) add(app.engine);
     add(global.ENG.defaultId && global.ENG.defaultId());
     return (global.ENG.listPublic ? global.ENG.listPublic() : global.ENG.list())
       .then(function (ls) {
         // Nyaste sist i manifestet — prøv dei fyrst, for gamle eksportarar
         // (før KAISER.1) manglar scoreFen heilt.
-        (ls || []).slice().reverse().forEach(function (e) { if (e.type === 'nn') add(e.id); });
-        return out.filter(function (id) { return global.ENG.type(id) === 'nn'; });
+        (ls || []).slice().reverse().forEach(function (e) { if (scripted(e.type)) add(e.id); });
+        return out.filter(function (id) { return scripted(global.ENG.type(id)); });
       });
   }
 
@@ -1056,7 +1057,7 @@
         // berre i tipset. Klassisk CPU har éin variant og treng ikkje stempel.
         o.textContent = e.name + (e.type === 'nn'
           ? ' (nevral' + (e.lagd ? ', ' + e.lagd.slice(0, 16) : '') + ')'
-          : '');
+          : e.type === 'search' ? ' (søk)' : '');
         if (e.note) o.title = e.note;
         sel.appendChild(o);
       });

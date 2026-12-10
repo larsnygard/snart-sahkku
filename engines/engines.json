@@ -259,6 +259,14 @@
       "lookahead": 4,
       "lagd": "2026-11-25 23:03",
       "note": "Leggje ut 2026-11-25 23:03 · Trena nais9 (sjå sahkku-ai/docs og runs/README) — 3.3 % mot nais7 i Nesseby (n=30) og 17.5 % mot klassisk nivå 3 (n=40). Ikkje standardmotor (slår ikkje førre modell)."
+    },
+    {
+      "id": "konge1",
+      "name": "KONGE.1",
+      "type": "search",
+      "script": "engines/konge1.js",
+      "lagd": "2026-12-10 02:02",
+      "note": "Leggje ut 2026-12-10 02:02 · Klassisk søkjemotor (ikkje nevral, ingen vekter å laste): FLOKK-reglane som stillingsvurdering + expectimax over heile turen og motstandarens 20 kastklassar. Benk: 100 % mot klassisk CPU nivå 3 både klassisk og i Nesseby (n=100 + 100), 97.5 % mot NAIS.7 i Nesseby (n=40). ~40 ms per trekk."
     }
   ],
   "retiredNote": "Motorar merkte med «retired» vert ikkje viste i appen og filene deira vert ikkje lasta opp (sjå .rsync-exclude). Dei ligg framleis i repoet."
