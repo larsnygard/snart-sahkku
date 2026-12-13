@@ -1,8 +1,9 @@
-node_modules/
-net/target/
 .playwright/
 *.log
 *.tmp
+dist/
+net/target/
+node_modules/
+secrets.py
 tests/e2e-desktop.png
 tests/e2e-mobile.png
-dist/
