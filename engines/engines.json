@@ -259,6 +259,16 @@
       "lookahead": 4,
       "lagd": "2026-11-25 23:03",
       "note": "Leggje ut 2026-11-25 23:03 · Trena nais9 (sjå sahkku-ai/docs og runs/README) — 3.3 % mot nais7 i Nesseby (n=30) og 17.5 % mot klassisk nivå 3 (n=40). Ikkje standardmotor (slår ikkje førre modell)."
+    },
+    {
+      "id": "blanka7",
+      "name": "BLANKA.7",
+      "type": "nn",
+      "script": "engines/blanka7.js",
+      "weights": "engines/blanka7.weights.json",
+      "lookahead": 4,
+      "lagd": "2026-12-14 21:25",
+      "note": "Leggje ut 2026-12-14 21:25 · BLANKA.7 — lagd ut på førespurnad same kveld som vekta kom til GitHub; port-benken vav mot standardmotoren og vart avbroten (publisert før benken vart ferdig). Delvis benk så lang: 18,2 % mot NAIS.7 (n=11, Nesseby). Høgt lyft: 72,5 % mot FLOKK L3 med classic+TurnSearch i treningsløpet sin eigen benk (n=40). S-UCI 492/492, nett-paritet 25/25 OK. Ikkje standardmotor."
     }
   ],
   "retiredNote": "Motorar merkte med «retired» vert ikkje viste i appen og filene deira vert ikkje lasta opp (sjå .rsync-exclude). Dei ligg framleis i repoet."
