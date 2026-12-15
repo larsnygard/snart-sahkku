@@ -1,0 +1,9 @@
+/* Brikkesett «Biillá»: duodji-inspirerte knottre med innrissla kjedesig-
+   sagband. Lys bjørk = raude, valnøtt = blå (bleikblå detaljar), svartved
+   + gull = kongen. Genererte av tools/make_biilla_svgs.py (procgen-utkast,
+   godkjend 13.12.26). Sjå docs/PAKKAR.md. */
+html[data-pieces="biilla"] .piece.red        { background-image: url('men-p0.svg'); }
+html[data-pieces="biilla"] .piece.blue       { background-image: url('men-p1.svg'); }
+html[data-pieces="biilla"] .piece.red.queen  { background-image: url('queen-p0.svg'); }
+html[data-pieces="biilla"] .piece.blue.queen { background-image: url('queen-p1.svg'); }
+html[data-pieces="biilla"] .piece.king       { background-image: url('king.svg'); }

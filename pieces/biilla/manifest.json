@@ -1,0 +1,20 @@
+{
+  "format": "snartsahkku-pakke",
+  "kind": "pieces",
+  "id": "biilla",
+  "builtin": true,
+  "names": {
+    "nb": "Biillá (duodji-bjørk)",
+    "nn": "Biillá (duodjie-bjørk)",
+    "se": "Biillá (duodji-soahki)",
+    "en": "Biillá (duodji birch)"
+  },
+  "files": ["men-p0.svg", "men-p1.svg", "queen-p0.svg", "queen-p1.svg", "king.svg"],
+  "palette": {
+    "p0": "#e8d9b8",
+    "p1": "#7c5a38",
+    "king": "#2b241f",
+    "gold": "#f7cf6b"
+  },
+  "license": "AGPL-3.0-or-later"
+}
